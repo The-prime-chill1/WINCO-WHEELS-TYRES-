@@ -1,0 +1,20 @@
+# WINCO WHEELS & TYRES
+
+A frontend catalogue for tyres, wheels and rims, accessories, and workshop equipment. Customers can search the catalogue and contact WINCO via WhatsApp, phone, or email.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+Run `npm run build` to generate the static site in `dist/` and `npm run preview` to check it locally. Serve `dist/` from a static host with directory index support and use `404.html` for unmatched URLs. Set `WINCO_SITE_URL` to the public origin at build time to generate absolute Open Graph images and canonical URLs.
+
+## Update the catalogue
+
+The four department files in `src/data/` hold the catalogue. Each product type can be a name or an object with a description, sizes, images, brand, technical specifications, applications, compatibility, and features. Add verified vehicle and equipment models to `compatibility` so customers can search for them.
+
+The initial entries use reference photography and example tyre sizes. Update the entry with confirmed product information and set `demo: false` when publishing a verified product. The wheel mark comes from the supplied design reference. Photo credits are in [IMAGE-CREDITS.md](IMAGE-CREDITS.md).
+
+Business contact details are in `src/utils/whatsapp.js`.

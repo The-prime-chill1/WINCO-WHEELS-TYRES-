@@ -1,0 +1,34 @@
+import { motion } from 'framer-motion';
+import { useEffect } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import Footer from '../components/Footer';
+import Navbar from '../components/Navbar';
+import WhatsAppButton from '../components/WhatsAppButton';
+
+export default function MainLayout() {
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView();
+      target?.focus({ preventScroll: true });
+    } else if (navigationType !== 'POP') {
+      window.scrollTo(0, 0);
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+  }, [pathname, hash, navigationType]);
+
+  return (
+    <>
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <Navbar />
+      <motion.main id="main-content" tabIndex={-1} key={pathname} initial={{ opacity: .7 }} animate={{ opacity: 1 }} transition={{ duration: .25 }}>
+        <Outlet />
+      </motion.main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  );
+}
