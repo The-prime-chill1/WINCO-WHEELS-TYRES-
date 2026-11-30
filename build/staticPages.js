@@ -1,17 +1,17 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { businessEmail, phoneNumber, siteName } from '../src/data/business.js';
 import { products } from '../src/data/catalogue.js';
-import { defaultImage, defaultImageAlt, pageInfo, productMetadata, siteName } from '../src/data/metadata.js';
+import { canonicalUrl, defaultImage, defaultImageAlt, pageInfo, productMetadata } from '../src/data/metadata.js';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
 function renderMetadata(template, metadata, base, siteUrl, route) {
-  const { title, description, image = defaultImage, imageAlt = defaultImageAlt } = metadata;
+  const { title, description, image = defaultImage, imageAlt = defaultImageAlt, noIndex } = metadata;
   const fullTitle = escapeHtml(`${title} | ${siteName}`);
-  const asset = `${base}images/${image}`;
-  const imageUrl = siteUrl ? new URL(asset, siteUrl).href : asset;
+  const imageUrl = new URL(`${base}images/${image}`, siteUrl).href;
   const html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${fullTitle}</title>`)
     .replace(/(<meta name="description" content=")[^"]*/, (_, prefix) => prefix + escapeHtml(description))
@@ -19,9 +19,24 @@ function renderMetadata(template, metadata, base, siteUrl, route) {
     .replace(/(<meta property="og:description" content=")[^"]*/, (_, prefix) => prefix + escapeHtml(description))
     .replace(/(<meta property="og:image" content=")[^"]*/, (_, prefix) => prefix + escapeHtml(imageUrl))
     .replace(/(<meta property="og:image:alt" content=")[^"]*/, (_, prefix) => prefix + escapeHtml(imageAlt));
-  if (!siteUrl || route === '404.html') return html;
-  const url = escapeHtml(new URL(`${base}${route}`, siteUrl).href);
-  return html.replace('</head>', () => `  <meta property="og:url" content="${url}" />\n    <link rel="canonical" href="${url}" />\n  </head>`);
+  if (noIndex) return html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+  const url = escapeHtml(canonicalUrl(`${base}${route}`, siteUrl));
+  const head = [`<meta property="og:url" content="${url}" />`, `<link rel="canonical" href="${url}" />`];
+  if (!route) {
+    const organization = {
+      '@type': 'Organization',
+      '@id': `${url}#organization`,
+      name: siteName,
+      url,
+      logo: new URL(`${base}images/winco-mark.webp`, siteUrl).href,
+      email: businessEmail,
+      telephone: phoneNumber,
+    };
+    const website = { '@type': 'WebSite', '@id': `${url}#website`, name: siteName, url, inLanguage: 'en-NG', publisher: { '@id': organization['@id'] } };
+    const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': [organization, website] }).replace(/</g, '\\u003c');
+    head.push(`<script type="application/ld+json">${schema}</script>`);
+  }
+  return html.replace('</head>', () => `  ${head.join('\n    ')}\n  </head>`);
 }
 
 export default function staticPages(siteUrl) {
@@ -38,11 +53,19 @@ export default function staticPages(siteUrl) {
         ['contact', pageInfo.contact], ['404.html', pageInfo.missing],
         ...products.map((product) => [`products/${product.id}`, productMetadata(product)]),
       ];
-      await Promise.all(routes.map(async ([route, metadata]) => {
-        const file = resolve(output, route, route === '404.html' ? '' : 'index.html');
-        await mkdir(dirname(file), { recursive: true });
-        await writeFile(file, renderMetadata(template, metadata, config.base, siteUrl, route));
-      }));
+      const sitemapUrl = new URL(`${config.base}sitemap.xml`, siteUrl).href;
+      const entries = routes.filter(([, metadata]) => !metadata.noIndex).map(([route]) =>
+        `  <url><loc>${escapeHtml(canonicalUrl(`${config.base}${route}`, siteUrl))}</loc></url>`);
+      const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>', ''].join('\n');
+      await Promise.all([
+        writeFile(resolve(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`),
+        writeFile(resolve(output, 'sitemap.xml'), sitemap),
+        ...routes.map(async ([route, metadata]) => {
+          const file = metadata.noIndex ? resolve(output, route) : resolve(output, route, 'index.html');
+          await mkdir(dirname(file), { recursive: true });
+          await writeFile(file, renderMetadata(template, metadata, config.base, siteUrl, route));
+        }),
+      ]);
     },
   };
 }

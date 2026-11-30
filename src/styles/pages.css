@@ -13,10 +13,11 @@
 .hero-scroll:hover { background: #fff2; translate: 0 2px; }
 
 .finder-section { background: var(--canvas); border-bottom: 1px solid var(--line); }
-.finder-inner { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 2.15fr); gap: clamp(22px, 3vw, 46px); align-items: center; padding-block: 35px 38px; }
+.finder-inner { display: grid; grid-template-columns: minmax(240px, .91fr) minmax(0, 2.04fr); gap: clamp(22px, 3vw, 46px); align-items: center; padding-block: 35px 38px; }
 .finder-heading h2 { font-size: clamp(2.7rem, 3.4vw, 3.45rem); text-transform: uppercase; }
 .finder-heading > p:last-child { color: var(--muted); font-size: .88rem; margin-top: 9px; }
 .finder-form, .catalogue-search { display: flex; min-width: 0; align-items: stretch; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px; gap: 5px; }
+.finder-form:focus-within, .catalogue-search:focus-within { border-color: var(--brand); }
 .finder-search, .catalogue-search label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; padding-inline: 12px 4px; }
 .finder-search svg, .catalogue-search label svg { color: var(--muted); }
 .finder-form input, .catalogue-search input, .finder-form select { min-height: 46px; min-width: 0; border: 0; background: var(--paper); color: var(--ink); font-size: .89rem; }
@@ -191,7 +192,7 @@
   .detail-image { aspect-ratio: 1.38; }
 }
 @media (max-width: 500px) {
-  .hero-inner { min-height: 480px; padding-block: 48px 70px; }
+  .hero-inner { min-height: 448px; padding-block: 48px 70px; }
   .hero h1 { font-size: clamp(2.65rem, 10.8vw, 3.45rem); }
   .hero .eyebrow { margin-bottom: 14px; }
   .hero-image { left: 0; }

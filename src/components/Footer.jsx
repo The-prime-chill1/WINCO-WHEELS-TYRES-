@@ -10,24 +10,31 @@ export default function Footer() {
       <div className="container footer-content">
         <div className="footer-brand">
           <Wordmark />
-          <p>Tyres, wheels and equipment for everything from bicycles to heavy machinery.</p>
+          <p>New tyres, wheels, rims, accessories and workshop equipment for bicycles through heavy machinery.</p>
         </div>
-        <div className="footer-column">
-          <h2>Explore</h2>
-          {navigation.map(({ label, to }) => <Link key={to} to={to}>{label}</Link>)}
+        <div className="footer-contact">
+          <h2>Talk to WINCO</h2>
+          <address>
+            <a className="footer-whatsapp" href={whatsappLink()} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href={phoneHref}><Phone size={16} aria-hidden="true" /> {phoneDisplay}</a>
+            <a href={`mailto:${businessEmail}`}><Mail size={16} aria-hidden="true" /> {businessEmail}</a>
+          </address>
         </div>
-        <div className="footer-column">
-          <h2>Departments</h2>
-          {departments.map(({ id, name }) => <Link key={id} to={`/products?department=${id}`}>{name}</Link>)}
-        </div>
-        <div className="footer-column">
-          <h2>Get in touch</h2>
-          <a href={phoneHref}><Phone size={15} aria-hidden="true" /> {phoneDisplay}</a>
-          <a href={whatsappLink()} target="_blank" rel="noreferrer"><MessageCircle size={15} aria-hidden="true" /> WhatsApp <ArrowUpRight size={13} aria-hidden="true" /></a>
-          {businessEmail && <a href={`mailto:${businessEmail}`}><Mail size={15} aria-hidden="true" /> {businessEmail}</a>}
+        <div className="footer-navs">
+          <nav className="footer-column" aria-labelledby="footer-explore">
+            <h2 id="footer-explore">Explore</h2>
+            <ul>{navigation.map(({ label, to }) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
+          </nav>
+          <nav className="footer-column" aria-labelledby="footer-catalogue">
+            <h2 id="footer-catalogue">Catalogue</h2>
+            <ul>{departments.map(({ id, name }) => <li key={id}><Link to={`/products?department=${id}`}>{name}</Link></li>)}</ul>
+          </nav>
         </div>
       </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} WINCO WHEELS &amp; TYRES</span><a href="https://chilltechltd.com" target="_blank" rel="noreferrer">Built and powered by chilltechltd.com <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+      <div className="container footer-bottom">
+        <span>© {new Date().getFullYear()} WINCO WHEELS &amp; TYRES</span>
+        <a href="https://chilltechltd.com" target="_blank" rel="noreferrer">Built and powered by <strong>chilltechltd.com</strong> <ArrowUpRight size={14} aria-hidden="true" /></a>
+      </div>
     </footer>
   );
 }

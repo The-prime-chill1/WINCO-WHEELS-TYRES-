@@ -1,20 +1,24 @@
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Footer from '../components/Footer';
+import MobileNav from '../components/MobileNav';
 import Navbar from '../components/Navbar';
 import WhatsAppButton from '../components/WhatsAppButton';
 
 export default function MainLayout() {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
+    const pageChanged = previousPath.current !== pathname;
+    previousPath.current = pathname;
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       target?.scrollIntoView();
       target?.focus({ preventScroll: true });
-    } else if (navigationType !== 'POP') {
+    } else if (pageChanged && navigationType !== 'POP') {
       window.scrollTo(0, 0);
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
@@ -28,6 +32,7 @@ export default function MainLayout() {
         <Outlet />
       </motion.main>
       <Footer />
+      <MobileNav />
       <WhatsAppButton />
     </>
   );

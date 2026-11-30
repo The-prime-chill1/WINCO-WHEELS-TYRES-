@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { imageUrl } from '../utils/assets';
-import { defaultImage, defaultImageAlt, siteName } from '../data/metadata';
+import { publicSiteUrl, siteName } from '../data/business';
+import { canonicalUrl, defaultImage, defaultImageAlt } from '../data/metadata';
 
 export function Reveal({ children, className, delay = 0 }) {
   return <motion.div className={className} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: .48, delay }}>{children}</motion.div>;
@@ -47,18 +48,31 @@ function setMeta(attribute, name, value) {
   node.content = value;
 }
 
-export function PageMetadata({ title, description, image = defaultImage, imageAlt = defaultImageAlt }) {
+export function PageMetadata({ title, description, image = defaultImage, imageAlt = defaultImageAlt, noIndex = false }) {
+  const { pathname } = useLocation();
   useEffect(() => {
+    const siteUrl = import.meta.env.WINCO_SITE_URL || publicSiteUrl;
     const fullTitle = `${title} | ${siteName}`;
     document.title = fullTitle;
     setMeta('name', 'description', description);
     setMeta('property', 'og:title', fullTitle);
     setMeta('property', 'og:description', description);
-    setMeta('property', 'og:image', new URL(imageUrl(image), document.baseURI).href);
+    setMeta('property', 'og:image', new URL(imageUrl(image), siteUrl).href);
     setMeta('property', 'og:image:alt', imageAlt);
-    setMeta('property', 'og:url', window.location.href);
     const canonical = document.head.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.href = window.location.origin + window.location.pathname;
-  }, [title, description, image, imageAlt]);
+    if (noIndex) {
+      canonical?.remove();
+      document.head.querySelector('meta[property="og:url"]')?.remove();
+      setMeta('name', 'robots', 'noindex');
+    } else {
+      document.head.querySelector('meta[name="robots"]')?.remove();
+      const url = canonicalUrl(`${import.meta.env.BASE_URL}${pathname.slice(1)}`, siteUrl);
+      setMeta('property', 'og:url', url);
+      const link = canonical ?? document.createElement('link');
+      link.rel = 'canonical';
+      link.href = url;
+      if (!canonical) document.head.append(link);
+    }
+  }, [title, description, image, imageAlt, noIndex, pathname]);
   return null;
 }

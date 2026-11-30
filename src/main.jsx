@@ -5,6 +5,8 @@ import { MotionConfig } from 'framer-motion';
 import App from './App';
 import './styles/global.css';
 import './styles/components.css';
+import './styles/navigation.css';
+import './styles/footer.css';
 import './styles/pages.css';
 
 createRoot(document.getElementById('root')).render(

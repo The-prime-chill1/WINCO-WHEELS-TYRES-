@@ -1,13 +1,11 @@
 import { rimFields } from '../data/wheels';
-import { siteName } from '../data/metadata';
+import { phoneNumber, siteName } from '../data/business';
 
+export { businessEmail, phoneDisplay, phoneHref } from '../data/business';
 export const businessName = siteName;
-export const phoneDisplay = '+234 802 353 9854';
-export const phoneHref = 'tel:+2348023539854';
-export const businessEmail = 'wincowheelsandtyres@gmail.com';
 
 export function whatsappLink(message = '') {
-  return `https://wa.me/2348023539854${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  return `https://wa.me/${phoneNumber.slice(1)}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 }
 
 export function productEnquiry(product, { size, rimSpecs } = {}) {
