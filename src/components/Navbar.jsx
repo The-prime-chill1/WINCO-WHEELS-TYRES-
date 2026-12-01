@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MessageCircle, Phone, Search, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { imageUrl } from '../utils/assets';
+import { useInteractive } from '../utils/interactive';
 import { businessEmail, phoneDisplay, phoneHref, whatsappLink } from '../utils/whatsapp';
 import { DepartmentLinks, NavSearch } from './NavPanels';
 
@@ -38,6 +39,7 @@ function WhatsAppLink({ onClick }) {
 }
 
 export default function Navbar() {
+  const interactive = useInteractive();
   const [panel, setPanel] = useState(null);
   const headerRef = useRef(null);
   const searchRef = useRef(null);
@@ -101,9 +103,9 @@ export default function Navbar() {
           {navigation.map(({ label, to }) => to === '/products' ? (
             <div className="nav-product" key={to} data-nav-region="departments">
               <NavLink to={to} onClick={close}>{label}</NavLink>
-              <button type="button" ref={productTrigger} className="nav-disclosure" aria-label="Browse product departments" aria-expanded={panel === 'departments'} aria-controls="nav-department-panel" onClick={() => toggle('departments')}>
+              {interactive && <button type="button" ref={productTrigger} className="nav-disclosure" aria-label="Browse product departments" aria-expanded={panel === 'departments'} aria-controls="nav-department-panel" onClick={() => toggle('departments')}>
                 <ChevronDown size={16} aria-hidden="true" />
-              </button>
+              </button>}
               <AnimatePresence>
                 {panel === 'departments' && <motion.div id="nav-department-panel" className="nav-panel department-panel" {...panelMotion}>
                   <div className="nav-panel-header"><h2>Product departments</h2><Link className="text-link" to="/products" onClick={close}>Browse all <ArrowRight size={16} aria-hidden="true" /></Link></div>
@@ -115,9 +117,9 @@ export default function Navbar() {
         </nav>
         <div className="nav-actions">
           <div className="nav-search-control" data-nav-region="search">
-            <button type="button" ref={searchTrigger} className="nav-search" aria-label={panel === 'search' ? 'Close search' : 'Search products'} aria-expanded={panel === 'search'} aria-controls="nav-search-panel" onClick={() => toggle('search')}>
+            {interactive ? <button type="button" ref={searchTrigger} className="nav-search" aria-label={panel === 'search' ? 'Close search' : 'Search products'} aria-expanded={panel === 'search'} aria-controls="nav-search-panel" onClick={() => toggle('search')}>
               {panel === 'search' ? <X size={19} aria-hidden="true" /> : <Search size={19} aria-hidden="true" />} <span>Search</span>
-            </button>
+            </button> : <Link className="nav-search" to="/products#search"><Search size={19} aria-hidden="true" /> Catalogue</Link>}
             <AnimatePresence>
               {panel === 'search' && <motion.div id="nav-search-panel" className="nav-panel search-panel" {...panelMotion}><NavSearch onSelect={close} inputRef={searchRef} /></motion.div>}
             </AnimatePresence>

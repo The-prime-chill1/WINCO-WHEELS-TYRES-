@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Search, SearchX, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import CatalogueDirectory from '../components/CatalogueDirectory';
 import ProductFilters from '../components/ProductFilters';
 import { Breadcrumbs, PageMetadata } from '../components/Ui';
 import { catalogueOrder, products } from '../data/catalogue';
 import { departments } from '../data/categories';
 import { filterKeys, filterProducts, sizeMentioned } from '../utils/search';
 import { pageInfo } from '../data/metadata';
+import { useInteractive } from '../utils/interactive';
 
 const pageSize = 12;
 const exampleSizes = [...new Set(products.flatMap(({ sizes }) => sizes))];
 
 export default function Products() {
+  const interactive = useInteractive();
   const [params, setParams] = useSearchParams();
   const criteria = Object.fromEntries(['q', ...filterKeys].map((key) => [key, params.get(key) || '']));
   const [query, setQuery] = useState(criteria.q);
@@ -61,11 +64,12 @@ export default function Products() {
           <p className="eyebrow eyebrow-light">WINCO catalogue</p>
           <h1>{department?.name ?? 'Product catalogue'}<span>.</span></h1>
           <p>{department?.description ?? 'Explore tyres, wheels, rims, accessories and equipment from bicycles to heavy machinery.'}</p>
-          <a href="#search" className="banner-search-link">Search the catalogue <ArrowDown size={17} aria-hidden="true" /></a>
+          <a href="#search" className="banner-search-link">{interactive ? 'Search' : 'Browse'} the catalogue <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
       </section>
       <section className="catalogue-section">
         <div className="container">
+          {interactive ? <>
           <div className="department-tabs" aria-label="Product departments">
             <button type="button" aria-pressed={!criteria.department} onClick={() => update('department', '')}>All Products</button>
             {departments.map(({ id, name }) => <button type="button" key={id} aria-pressed={id === criteria.department} onClick={() => update('department', id)}>{name}</button>)}
@@ -98,6 +102,7 @@ export default function Products() {
               </nav>}
             </div>
           </div>
+          </> : <CatalogueDirectory products={matches} />}
         </div>
       </section>
     </>

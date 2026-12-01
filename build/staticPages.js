@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { businessEmail, phoneNumber, siteName } from '../src/data/business.js';
 import { products } from '../src/data/catalogue.js';
 import { canonicalUrl, defaultImage, defaultImageAlt, pageInfo, productMetadata } from '../src/data/metadata.js';
+import { insertPage, servePreviewDirectories, serveRenderedPages, withPageRenderer } from './prerender.js';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -43,8 +44,9 @@ export default function staticPages(siteUrl) {
   let config;
   return {
     name: 'winco-static-pages',
-    apply: 'build',
     configResolved(resolved) { config = resolved; },
+    configureServer: serveRenderedPages,
+    configurePreviewServer: servePreviewDirectories,
     async writeBundle() {
       const output = resolve(config.root, config.build.outDir);
       const template = await readFile(resolve(output, 'index.html'), 'utf8');
@@ -57,15 +59,17 @@ export default function staticPages(siteUrl) {
       const entries = routes.filter(([, metadata]) => !metadata.noIndex).map(([route]) =>
         `  <url><loc>${escapeHtml(canonicalUrl(`${config.base}${route}`, siteUrl))}</loc></url>`);
       const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>', ''].join('\n');
-      await Promise.all([
+      await withPageRenderer(config, (renderPage) => Promise.all([
         writeFile(resolve(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`),
         writeFile(resolve(output, 'sitemap.xml'), sitemap),
         ...routes.map(async ([route, metadata]) => {
           const file = metadata.noIndex ? resolve(output, route) : resolve(output, route, 'index.html');
           await mkdir(dirname(file), { recursive: true });
-          await writeFile(file, renderMetadata(template, metadata, config.base, siteUrl, route));
+          const location = `${config.base}${route}`;
+          const html = renderMetadata(template, metadata, config.base, siteUrl, route);
+          await writeFile(file, insertPage(html, renderPage(location, config.base), location));
         }),
-      ]);
+      ]));
     },
   };
 }

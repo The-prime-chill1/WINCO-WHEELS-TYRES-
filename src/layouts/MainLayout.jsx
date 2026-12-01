@@ -5,10 +5,12 @@ import Footer from '../components/Footer';
 import MobileNav from '../components/MobileNav';
 import Navbar from '../components/Navbar';
 import WhatsAppButton from '../components/WhatsAppButton';
+import { useInteractive } from '../utils/interactive';
 
 export default function MainLayout() {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
+  const interactive = useInteractive();
   const previousPath = useRef(pathname);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function MainLayout() {
     <>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <Navbar />
-      <motion.main id="main-content" tabIndex={-1} key={pathname} initial={{ opacity: .7 }} animate={{ opacity: 1 }} transition={{ duration: .25 }}>
+      <motion.main id="main-content" tabIndex={-1} key={pathname} initial={interactive ? { opacity: .7 } : false} animate={{ opacity: 1 }} transition={{ duration: .25 }}>
         <Outlet />
       </motion.main>
       <Footer />

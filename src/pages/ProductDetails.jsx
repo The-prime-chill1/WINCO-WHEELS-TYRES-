@@ -11,8 +11,10 @@ import { imageUrl } from '../utils/assets';
 import { phoneHref, productEnquiry } from '../utils/whatsapp';
 import NotFound from './NotFound';
 import { productMetadata } from '../data/metadata';
+import { useInteractive } from '../utils/interactive';
 
 function Details({ product, requestedSize }) {
+  const interactive = useInteractive();
   const [size, setSize] = useState(product.sizes.includes(requestedSize) ? requestedSize : '');
   const [imageIndex, setImageIndex] = useState(0);
   const [rimRequest, setRimRequest] = useState({});
@@ -37,7 +39,7 @@ function Details({ product, requestedSize }) {
                 <AnimatePresence initial={false} mode="wait"><motion.img key={image.src} src={imageUrl(image.src)} alt={image.alt} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }} /></AnimatePresence>
                 {demo && <span className="product-badge">Illustrative photo</span>}
               </div>
-              {images.length > 1 && <div className="detail-thumbnails">{images.map(({ src, alt }, index) => <button type="button" key={src} aria-label={`View ${alt}`} aria-pressed={index === imageIndex} onClick={() => setImageIndex(index)}><img src={imageUrl(src)} alt="" loading="lazy" /></button>)}</div>}
+              {interactive && images.length > 1 && <div className="detail-thumbnails">{images.map(({ src, alt }, index) => <button type="button" key={src} aria-label={`View ${alt}`} aria-pressed={index === imageIndex} onClick={() => setImageIndex(index)}><img src={imageUrl(src)} alt="" loading="lazy" /></button>)}</div>}
             </div>
             <div className="detail-overview">
               <p className="eyebrow">{categoryName}</p>
@@ -47,10 +49,14 @@ function Details({ product, requestedSize }) {
               <dl className="quick-specs"><div><dt>Condition</dt><dd>New</dd></div><div><dt>Brand</dt><dd>{brand || 'To be confirmed'}</dd></div><div><dt>Product type</dt><dd>{product.type}</dd></div></dl>
               {sizes.length > 0 && <div className="size-picker" role="group" aria-labelledby="size-label">
                 <h2 id="size-label">{demo ? 'Example sizes' : 'Sizes'}</h2>
-                <div>{sizes.map((value) => <button key={value} type="button" aria-pressed={value === size} onClick={() => setSize(value === size ? '' : value)}>{value}</button>)}</div>
-                <p aria-live="polite">{size ? `Selected for enquiry: ${size}` : 'Select a size to include it in your enquiry.'}</p>
+                {interactive ? <>
+                  <div>{sizes.map((value) => <button key={value} type="button" aria-pressed={value === size} onClick={() => setSize(value === size ? '' : value)}>{value}</button>)}</div>
+                  <p aria-live="polite">{size ? `Selected for enquiry: ${size}` : 'Select a size to include it in your enquiry.'}</p>
+                </> : <ul className="application-list">
+                  {sizes.map((value) => <li key={value}>{department === 'tyres' ? <a href={productEnquiry(product, { size: value })} target="_blank" rel="noreferrer" aria-label={`Enquire on WhatsApp about size ${value}`}>{value}</a> : value}</li>)}
+                </ul>}
               </div>}
-              {isRim && <details className="rim-request">
+              {interactive && isRim && <details className="rim-request">
                 <summary>Add your rim specifications</summary>
                 <div>{rimFields.map(([id, label]) => <label key={id}>{label}<input value={rimRequest[id] || ''} maxLength={100} onChange={(event) => setRimRequest({ ...rimRequest, [id]: event.target.value })} /></label>)}</div>
               </details>}

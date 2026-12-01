@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm run build` to generate the static site in `dist/` and `npm run preview` to check it locally. The build generates page metadata, `sitemap.xml` and `robots.txt`. It uses `https://winco-wheels-tyres.vercel.app` as the public origin. Set `WINCO_SITE_URL` at build time if the public domain changes. Serve `dist/` from a static host with directory index support and use `404.html` for unmatched URLs.
+Run `npm run build` to generate the static site in `dist/` and `npm run preview` to check it locally. The build generates HTML for each page, page metadata, `sitemap.xml` and `robots.txt`. The HTML supports catalogue browsing and contact links when scripts are blocked. Search, filters and enquiry forms require JavaScript. The build uses `https://winco-wheels-tyres.vercel.app` as the public origin. Set `WINCO_SITE_URL` at build time if the public domain changes. Serve `dist/` from a static host with directory index support and use `404.html` for unmatched URLs.
 
 ## Update the catalogue
 

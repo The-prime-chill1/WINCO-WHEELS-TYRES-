@@ -1,20 +1,23 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import App from './App';
-import './styles/global.css';
-import './styles/components.css';
-import './styles/navigation.css';
-import './styles/footer.css';
-import './styles/pages.css';
 
-createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root');
+const app = (
   <React.StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <MotionConfig reducedMotion="user">
         <App />
       </MotionConfig>
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 );
+
+const location = window.location.pathname + window.location.search;
+if (root.dataset.prerenderLocation === location && !window.location.hash) {
+  hydrateRoot(root, app);
+} else {
+  createRoot(root).render(app);
+}

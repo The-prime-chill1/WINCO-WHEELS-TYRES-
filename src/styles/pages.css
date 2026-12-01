@@ -67,6 +67,13 @@
 .banner-search-link:hover { color: var(--brand-light); }
 
 .catalogue-section { padding-block: 24px 75px; }
+.catalogue-directory details { border-top: 1px solid var(--line); }
+.catalogue-directory details:last-child { border-bottom: 1px solid var(--line); }
+.catalogue-directory summary { padding: 15px 0; font-weight: 700; cursor: pointer; }
+.catalogue-directory ul { columns: 220px 3; column-gap: 20px; padding: 0 0 12px 20px; }
+.catalogue-directory li { break-inside: avoid; padding-bottom: 7px; }
+.catalogue-directory li a { display: inline-block; padding-block: 3px; color: var(--muted); }
+.catalogue-directory li a:hover, .size-picker .application-list a:hover { color: var(--brand-dark); text-decoration: underline; }
 .department-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
 .department-tabs button { padding: 8px 13px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--paper); font-size: .83rem; font-weight: 650; min-height: 39px; }
 .department-tabs button:hover { border-color: var(--brand); color: var(--brand-dark); }
@@ -118,6 +125,7 @@
 .size-picker button:hover { border-color: var(--brand); }
 .size-picker button[aria-pressed=true] { border-color: var(--brand-dark); background: var(--brand-dark); color: #fff; }
 .size-picker p { margin-top: 7px; font-size: .79rem; color: var(--muted); }
+.size-picker .application-list a { text-decoration: underline; text-underline-offset: 2px; }
 .rim-request { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 16px; }
 .rim-request summary { cursor: pointer; font-size: .87rem; font-weight: 700; }
 .rim-request > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }

@@ -2,8 +2,10 @@ import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Breadcrumbs, PageMetadata, Reveal } from '../components/Ui';
 import { businessEmail, businessName, phoneDisplay, phoneHref, whatsappLink } from '../utils/whatsapp';
 import { pageInfo } from '../data/metadata';
+import { useInteractive } from '../utils/interactive';
 
 export default function Contact() {
+  const interactive = useInteractive();
   function submitEnquiry(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -32,7 +34,7 @@ export default function Contact() {
               {businessEmail && <a href={`mailto:${businessEmail}`}><Mail size={24} aria-hidden="true" /><span><strong>Email</strong><small>{businessEmail}</small></span><ArrowUpRight size={19} aria-hidden="true" /></a>}
             </div>
           </Reveal>
-          <Reveal className="enquiry-panel">
+          {interactive && <Reveal className="enquiry-panel">
             <h2>Prepare a WhatsApp enquiry.</h2>
             <p>Your message opens in WhatsApp, where you can review it and attach a photo.</p>
             <form onSubmit={submitEnquiry}>
@@ -41,7 +43,7 @@ export default function Contact() {
               <label>Enquiry details <span>(optional)</span><textarea name="details" rows="4" maxLength={1000} placeholder="Include tyre size, wheel markings, quantity or equipment model." /></label>
               <button type="submit" className="button button-primary"><MessageCircle size={19} aria-hidden="true" /> Open WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></button>
             </form>
-          </Reveal>
+          </Reveal>}
         </div>
       </section>
     </>

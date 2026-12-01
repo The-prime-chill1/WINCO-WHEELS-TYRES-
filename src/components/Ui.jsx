@@ -5,9 +5,11 @@ import { useEffect } from 'react';
 import { imageUrl } from '../utils/assets';
 import { publicSiteUrl, siteName } from '../data/business';
 import { canonicalUrl, defaultImage, defaultImageAlt } from '../data/metadata';
+import { useInteractive } from '../utils/interactive';
 
 export function Reveal({ children, className, delay = 0 }) {
-  return <motion.div className={className} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: .48, delay }}>{children}</motion.div>;
+  const interactive = useInteractive();
+  return <motion.div className={className} initial={interactive ? { opacity: 0, y: 18 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: .48, delay }}>{children}</motion.div>;
 }
 
 export function SectionHeading({ label, title, description, children }) {
