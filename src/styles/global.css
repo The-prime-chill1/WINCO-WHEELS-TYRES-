@@ -93,6 +93,7 @@ main:focus, #results-title:focus { outline: none; }
 .eyebrow-light { color: #f7f5f4; }
 .eyebrow-light::before { background: var(--brand-light); }
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: clamp(23px, 3vw, 42px); }
+.section-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .section-heading h2 { text-transform: uppercase; }
 .section-description { margin-top: 12px; color: var(--muted); max-width: 55ch; }
 .section-heading > .text-link { flex-shrink: 0; margin-bottom: 3px; }
